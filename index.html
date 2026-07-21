@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Towers Resurrected">
+<meta name="theme-color" content="#111010">
+<link rel="apple-touch-icon" href="images/touch-icon.jpg">
+<title>Towers Resurrected — A Catalogue A–Z</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --wall:#EDEAE3;
+  --wall-deep:#E2DED4;
+  --ink:#1B1A17;
+  --ink-soft:#4A473F;
+  --brass:#9C8552;
+  --brass-dim:#C9BC9A;
+  --verdigris:#3F4E49;
+  --paper:#F8F6F1;
+  --line: rgba(27,26,23,0.14);
+  --line-strong: rgba(27,26,23,0.22);
+  --stage-bg:#111010;
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; height:100%; overflow:hidden; background:var(--stage-bg); font-family:'Source Serif 4', Georgia, serif; color:var(--ink); }
+button{ font-family:inherit; }
+
+/* ---------- Full-screen viewer ---------- */
+.viewer{
+  position:fixed; inset:0;
+  background:var(--stage-bg);
+  display:flex; align-items:center; justify-content:center;
+  z-index:1;
+}
+.viewer img{
+  max-width:100vw; max-height:100vh; max-height:100dvh;
+  width:auto; height:auto;
+  object-fit:contain;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:fixed; top:0; left:0; right:0; z-index:20;
+  display:flex; align-items:flex-start; justify-content:space-between;
+  gap:16px; padding:16px 20px;
+  background:linear-gradient(to bottom, rgba(10,10,9,0.65), rgba(10,10,9,0));
+  pointer-events:none;
+}
+.topbar > *{ pointer-events:auto; }
+.topbar-left{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+.wordmark{
+  font-family:'Fraunces', serif; font-weight:900; font-style:italic; font-size:18px;
+  letter-spacing:-0.01em; color:var(--paper); white-space:nowrap;
+}
+.wordmark span{ color:var(--brass); font-style:normal; }
+.plate-counter{
+  font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  color:rgba(248,246,241,0.82); text-align:center; flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  padding-top:4px;
+}
+#menuBtn{
+  background:rgba(248,246,241,0.14); border:1px solid rgba(248,246,241,0.36);
+  color:var(--paper); padding:14px 30px; border-radius:4px;
+  font-family:'IBM Plex Mono', monospace; font-size:14px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer;
+  white-space:nowrap;
+}
+#menuBtn:hover{ background:rgba(248,246,241,0.24); }
+
+/* ---------- Nav arrows ---------- */
+.nav-arrow{
+  position:fixed; top:50%; transform:translateY(-50%);
+  width:50px; height:50px; border-radius:50%;
+  background:rgba(10,10,9,0.4); border:1px solid rgba(248,246,241,0.28);
+  color:var(--paper); cursor:pointer; z-index:20;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .2s ease;
+}
+.nav-arrow svg{ width:20px; height:20px; }
+.nav-arrow:hover{ background:rgba(10,10,9,0.65); }
+.nav-arrow.left{ left:18px; }
+.nav-arrow.right{ right:18px; }
+
+/* ---------- Essay toggle + panel ---------- */
+.essay-toggle{
+  background:var(--brass); color:var(--paper); border:none;
+  padding:13px 28px; border-radius:4px; cursor:pointer;
+  font-family:'IBM Plex Mono', monospace; font-size:13.5px; letter-spacing:.08em; text-transform:uppercase;
+  box-shadow:0 2px 10px rgba(0,0,0,0.3);
+  transition:background .2s ease;
+  white-space:nowrap;
+}
+.essay-toggle:hover{ background:#8a7548; }
+
+.essay-panel{
+  position:fixed; left:0; right:0; bottom:0; height:25vh; height:25dvh; z-index:25;
+  background:var(--paper); border-top:1px solid var(--line-strong);
+  box-shadow:0 -6px 20px rgba(0,0,0,0.35);
+  transform:translateY(100%); transition:transform .32s ease;
+  overflow:hidden;
+}
+body.essay-open .essay-panel{ transform:translateY(0); }
+.essay-panel-inner{ height:100%; overflow-y:auto; padding:22px 32px 28px; max-width:820px; margin:0 auto; }
+.plate-no{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em; color:var(--brass); }
+.plate-name{ font-family:'Fraunces', serif; font-weight:600; font-size:26px; line-height:1.1; margin:5px 0 2px; }
+.plate-tag-full{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px; }
+.divider{ height:1px; background:var(--line-strong); margin:14px 0 16px; }
+.essay p{
+  margin:0 0 14px; font-size:16px; line-height:1.68; color:var(--ink);
+  font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+.essay p:first-of-type::first-letter{
+  font-family:'Fraunces', serif; font-weight:600; font-size:38px; line-height:0.75;
+  float:left; padding-right:7px; padding-top:5px; color:var(--brass);
+}
+.no-text{
+  font-style:italic; color:var(--ink-soft); font-size:16px;
+  font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Intro / preface screen ---------- */
+.intro-screen{
+  display:none;
+  position:fixed; inset:0; z-index:15;
+  align-items:flex-start; justify-content:center;
+  overflow-y:auto;
+  background:var(--stage-bg);
+}
+body.intro-mode .intro-screen{ display:flex; }
+body.intro-mode .viewer{ visibility:hidden; }
+body.intro-mode .nav-arrow{ display:none; }
+body.intro-mode .essay-toggle{ display:none; }
+body.intro-mode .plate-counter{ visibility:hidden; }
+.intro-bg{
+  position:absolute; inset:0;
+  background-image:url('images/preface.jpg');
+  background-size:cover; background-position:center;
+}
+.intro-scrim{
+  position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(10,10,9,0.5) 0%, rgba(10,10,9,0.78) 55%, rgba(10,10,9,0.92) 100%);
+}
+.intro-inner{
+  position:relative; z-index:1;
+  max-width:680px; width:90%;
+  padding:110px 6px 80px;
+  color:var(--paper);
+}
+.intro-eyebrow{
+  font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--brass-dim); margin-bottom:16px;
+}
+.intro-title{
+  font-family:'Fraunces', serif; font-weight:900; font-style:italic; font-size:46px;
+  line-height:1.05; margin:0 0 8px;
+}
+.intro-title span{ color:var(--brass); font-style:normal; }
+.intro-sub{
+  font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+  color:rgba(248,246,241,0.68); margin-bottom:34px;
+}
+.intro-text p{
+  font-family:'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size:16px; line-height:1.72; color:rgba(248,246,241,0.94); margin:0 0 18px;
+}
+.intro-enter{
+  margin-top:22px; background:var(--brass); color:var(--paper); border:none;
+  padding:15px 32px; border-radius:4px; cursor:pointer;
+  font-family:'IBM Plex Mono', monospace; font-size:13.5px; letter-spacing:.08em; text-transform:uppercase;
+  box-shadow:0 3px 14px rgba(0,0,0,0.4);
+  transition:background .2s ease;
+}
+.intro-enter:hover{ background:#8a7548; }
+.wordmark{ cursor:pointer; }
+
+@media (max-width:640px){
+  .intro-title{ font-size:32px; }
+  .intro-inner{ padding:100px 4px 60px; }
+}
+
+/* ---------- Index panel (slide-out on all viewports) ---------- */
+#backdrop{ display:none; position:fixed; inset:0; background:rgba(10,10,9,0.5); z-index:30; }
+body.index-open #backdrop{ display:block; }
+.index{
+  position:fixed; top:0; left:-100%; width:86%; max-width:340px; height:100%;
+  overflow-y:auto; background:var(--wall); z-index:31;
+  box-shadow:2px 0 18px rgba(0,0,0,0.35);
+  transition:left .3s ease;
+}
+body.index-open .index{ left:0; }
+.letter-head{
+  position:sticky; top:0; font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600;
+  letter-spacing:.16em; color:var(--paper); background:var(--verdigris); padding:5px 16px;
+}
+.plate-row{
+  display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  padding:10px 16px; cursor:pointer; border-left:3px solid transparent; font-size:14.5px; line-height:1.3;
+}
+.plate-row:hover{ background:var(--wall-deep); }
+.plate-row.active{ background:var(--paper); border-left-color:var(--brass); font-weight:600; }
+.plate-row .ptag{ font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); white-space:nowrap; }
+.vacant-row{ padding:10px 16px; font-size:13px; font-style:italic; color:var(--brass-dim); display:flex; justify-content:space-between; cursor:default; }
+.vacant-row .vmark{ font-family:'IBM Plex Mono', monospace; font-style:normal; }
+
+:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+button{ touch-action:manipulation; }
+.plate-row, .vacant-row{ touch-action:manipulation; }
+
+@media (max-width:640px){
+  .wordmark{ font-size:15px; }
+  .plate-counter{ font-size:9.5px; }
+  #menuBtn{ padding:10px 20px; font-size:12px; }
+  .essay-toggle{ padding:9px 16px; font-size:11px; }
+  .topbar-left{ gap:7px; }
+  .nav-arrow{ width:42px; height:42px; }
+  .essay-panel-inner{ padding:18px 20px 24px; }
+  .plate-name{ font-size:21px; }
+}
+</style>
+</head>
+<body class="intro-mode">
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="wordmark">Towers <span>Resurrected</span></div>
+    <button class="essay-toggle" id="essayToggle">Read the Essay</button>
+  </div>
+  <div class="plate-counter" id="plateCounter"></div>
+  <button id="menuBtn">Index</button>
+</div>
+
+<div id="backdrop"></div>
+<nav class="index" id="index"></nav>
+
+<div class="intro-screen" id="introScreen">
+  <div class="intro-bg"></div>
+  <div class="intro-scrim"></div>
+  <div class="intro-inner">
+    <div class="intro-eyebrow">A Catalogue, A&ndash;Z</div>
+    <div class="intro-title">Towers <span>Resurrected</span></div>
+    <div class="intro-sub">Manhattan skyline &middot; Brooklyn Heights Promenade &middot; circa 2000</div>
+    <div class="intro-text">
+      <p>The groundbreaking ceremony for the Twin Towers was August 5, 1966 &mdash; nearly 60 years ago. The North Tower (#1) was actually finished in 1970 and the South Tower (#2) was completed in 1971. The official opening was April 4, 1973 and they were destroyed on September 11, 2001 &mdash; 25 years ago. They were the dominant feature of the New York City skyline for more than 30 years, and for those of us who grew up during those years their silhouette was an interchangeable visible token for the City. They were New York&rsquo;s Eiffel Tower or Big Ben &mdash; an unmistakeable image that meant New York.</p>
+      <p>As the anniversary of their death approaches, I wondered how some renowned visual artists would have painted their portraits. After all, Robert Delaunay painted the Eiffel Tower more than 30 times during his career (see the Red Eiffel Tower at the Guggenheim; Chagall&rsquo;s Paris from a Window featuring the Tower is also at the Guggenheim). Big Ben by Andr&eacute; Derain (at the Mus&eacute;e d&rsquo;Arte Moderne de Troyes) or Monet&rsquo;s The Thames Below Westminster (at the National Gallery in London) emphasize the connection between the soul of a city and an iconic building. By contrast, most of the paintings of the World Trade Center are remembrances &mdash; painted with the purpose of evoking their tragic end. There are a number of contemporary works that were covers on &ldquo;The New Yorker&rdquo; magazine (especially Mark Ulriksen&rsquo;s Center of the Universe on the cover of the January 10, 2000 edition) and make the effort to weave the Towers into the permanent conscious fabric New York City &mdash; but nothing close to the power of Big Ben on London, or the Eiffel Tower on Paris.</p>
+      <p>So, with the help of Claude (Anthropic&rsquo;s Artificial Intelligence or AI) I decided to explore how some of my favorite 20th Century visual artists would have presented the Twin Towers. Every one of the images was generated by Claude from the same prompt: Create a picture of the Manhattan skyline seen from Brooklyn Heights in 2000 in the style of &hellip; There are 49 artists represented. Two of them (Alexander Calder and Jasper Johns) are represented twice. Calder because his mobiles and his lithos represent two very different stylistic approaches. There are 2 Jasper Johns because Claude thought of his full body of works but I think of his &ldquo;Flag&rdquo; series when I think about his work.</p>
+    </div>
+    <button class="intro-enter" id="introEnter">Enter the Gallery &rarr;</button>
+  </div>
+</div>
+
+<main class="viewer" id="viewer">
+  <img id="viewerImg" src="" alt="">
+</main>
+
+<button class="nav-arrow left" id="prevBtn" aria-label="Previous plate">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+</button>
+<button class="nav-arrow right" id="nextBtn" aria-label="Next plate">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+</button>
+
+<div class="essay-panel" id="essayPanel">
+  <div class="essay-panel-inner" id="essayContent"></div>
+</div>
+
+<script>
+const VACANT_LETTERS = ['Q','X'];
+
+const PLATES = [
+{letter:'A', name:'Josef Albers', tag:null, img:'albers', text:`Albers made over 2,000 "Homage to the Square" works between 1950 and his death in 1976, and he said that not one of them was really about squares. The square was a container — neutral, stable, familiar, asking nothing of the eye by itself — chosen precisely so that the eye would have nothing to do but attend to the colors. What the paintings were actually about was this: the same color is never the same color twice. The warm ivory of the innermost square here reads as nearly white, almost cool — because the pale gold surrounding it pulls the warmth out of it, makes it seem cooler by comparison. That same ivory, surrounded by the dark teal of the second square, would read as blazingly warm. The color has not changed. Your nervous system has been changed by what surrounds it.
+
+The four nested squares move inward from deep blue-violet-black (the Brooklyn night, the weight of the foreground) through harbor teal (the East River, the water between the two shores) through warm sienna-amber (the collective glow of the city's artificial light on the far side of the water) to pale gold-ivory (the sky above the towers, the air). The positioning follows Albers's invariable format: each successive square sits slightly lower in the one containing it, with a marginally larger bottom margin than top, so that the inner squares appear to float upward, to rise, as if the concentrated fields of color are lighter than their surroundings.
+
+At the center of the innermost square — the only departure from pure Albers format, and the smallest one possible — two near-black vertical rectangles, nine and eight pixels wide, rise for 120 and 112 pixels respectively. They are the Twin Towers. They are so thin and so still that they read as part of the color field rather than as objects; you may not see them immediately. When you do, they are already there, they have always been there, they are the point the whole concentric system has been organizing itself around since the outermost square was laid down.
+
+The title, small and modest at the bottom in Albers's preferred lettering: Homage to the Square: Two Presences. Just the facts.`},
+
+{letter:'A', name:'Richard Anuszkiewicz', tag:null, img:'anuszkiewicz', text:`Richard Anuszkiewicz studied under Josef Albers at Yale in the early 1950s and emerged as the most technically rigorous practitioner of optical painting in America. Where Albers demonstrated the relativity of color in methodical square-within-square sequences, Anuszkiewicz pushed further into the physiology of perception: he wanted paintings that actually produced involuntary optical effects — afterimages, simultaneous contrast halos, the Bezold spreading effect, the illusion of light emanating from the center of a flat surface. He achieved this through meticulous calibration of complementary color pairs placed edge-to-edge, where the eye, unable to resolve the boundary, creates a shimmer that exists nowhere on the canvas but only in the viewer's visual cortex.
+
+The composition is twenty-six concentric rectangles radiating inward from the canvas edges, each band precisely calculated. The outermost bands are deep violet-black and indigo, cool and receding — the deep harbor, the Brooklyn mass, the night sky at its farthest remove. As the bands progress inward they shift through high-intensity complementary pairs: deep teal meets orange-red (the river and the city's heat), cyan meets hot orange, magenta meets acid yellow-green, deep red meets blazing yellow, electric blue meets gold — each pairing chosen to maximize optical vibration at its edge. The innermost rings arrive at pure blazing white, the concentrated light at the center of the system.
+
+At the heart, the concentric system is interrupted by the only figurative gesture in the painting: two narrow white-gold vertical columns rising from the top edge — the Twin Towers as columns of pure light that are simultaneously the source of all the radiance pulsing outward through every band. A hairline of red-orange marks the gap between them. The antenna is a thread of yellow. Thin contrasting hairlines at the most critical color boundaries — where teal meets orange, where blue meets gold — intensify the optical edge effects, making those boundaries shimmer.
+
+The painting doesn't depict the view. It replicates what the eye experiences when it holds the view in sustained attention: the world as a field of vibrating light, the towers as the place where that light is most concentrated and most irreducible.`},
+
+{letter:'B', name:'Ilya Bolotowsky', tag:null, img:'bolotowsky', text:`Ilya Bolotowsky was a founding member of the American Abstract Artists group in 1936 and one of the most rigorous American Neo-Plasticists — more systematic than Mondrian in some ways, and distinctly his own. Where Mondrian worked with primary red, yellow, and blue almost exclusively, Bolotowsky allowed himself a fuller palette of muted secondaries, cool teals, warm ochres, dark near-blacks — always hard-edged, always orthogonal, always in carefully weighed proportions.
+
+The composition is divided into four horizontal registers by three ruling black lines: the deep blue upper sky band, the sky and skyline zone, the teal water band, and the warm ochre-brown Brooklyn foreground. Within each register, a set of vertical black rules — unbroken from top to bottom of the canvas, like the warp threads of a loom — divide the space into columns of varying width, each filled with a single flat tone. The intervals are the painting's music: narrow cobalt next to wide pale grey, a sudden red accent, a deep near-black, a breath of white.
+
+The Twin Towers are present as the two tall white verticals at the composition's center — the only columns that run from the sky zone all the way through the skyline, their greater height implied by the unbroken white above the skyline rule. The antenna is a single thin black line rising from the left tower into the upper blue band. The Empire State is a slightly narrower white vertical with its own hairline spire. Their reflections appear in the water zone as slightly dimmed, slightly warm near-whites — the teal columns around them modulating the echo.
+
+Bolotowsky believed that strict formal order was itself a kind of emotional expression — that the exactly right interval between two colors carried feeling as purely as any gesture.`},
+
+{letter:'C', name:'Alexander Calder', tag:'Lithograph', img:'calder_litho', text:`Calder's prints work very differently from his sculptures. Where the mobiles are about implied movement, the lithographs are about the frankly printed surface: flat unmodulated color fields laid down in separate passes — cobalt blue, cadmium yellow, vermilion red — each slightly irregular at its edges the way stone-printed ink always is. The skyline becomes a single continuous black silhouette shape, the city as solid mass rather than individual buildings, with the Twin Towers lifted out as two separate tall vertical rectangles, the gap of yellow sky caught between them doing all the work.
+
+A loose wavering wire line crosses the middle sky — the mobile armature drawn with a litho crayon — from which three small flat forms hang: a red oval, a yellow diamond, a blue circle. This is Calder signing the print, saying "I was here, and this is how I see."
+
+The biomorphic shapes scattered through the blue sky are characteristic of his print vocabulary: red kidney, yellow lozenge, green ovoid, blue amoeba — non-representational but weighted with personality, like letters in a private alphabet. The Empire State's spire is a single bold stroke capped with a red dot. The promenade railing is one wavering arc five pixels wide.
+
+Around the image runs a dashed plate-mark border, as on a fine art print pulled from stone.`},
+
+{letter:'C', name:'Alexander Calder', tag:'Mobile', img:'calder_mobile', text:`The entire skyline has become a mobile, suspended from a central wire spine that descends from the top of the canvas. The composition branches outward in cascading tiers of thin black wire armatures, each arm delicately counterweighted, each element — red kidney shapes, yellow discs and crescents, cobalt blue teardrops and circles — hanging free, implying the gentle drift of air that Calder always sought.
+
+The Twin Towers appear as a single bold black disc at the center of the second tier, with two white vertical slots cut through it: the most economical possible symbol, instantly recognizable, characteristically Calder in its refusal to be literal.
+
+On the ground, three black stabiles anchor the foreground — the heavy, spread-winged steel forms that grounded Calder's outdoor work, from Grand Rapids to Paris. The center stabile is an arch, open to the harbor beyond, with a small red ellipse balanced on its crown. The two flanking stabiles spread like wings or cranes, their feet planted firmly on the Brooklyn promenade. A thin horizon line separates them from a pale wash of blue that stands for the East River.
+
+Two small isolated wire mobiles float at the upper corners, slightly apart from the main composition — Calder always left something a little off-center, a little asymmetric, because perfect symmetry doesn't move.
+
+This is the weaker of the two Calder plates for a static medium: the mobile's whole argument is real, physical movement, and no single frozen composite can fully deliver that. Kept in the catalogue as a useful lower benchmark against which the stronger, more inherently 2-D translations can be measured.`},
+
+{letter:'C', name:'Marc Chagall', tag:null, img:'chagall', text:`The Twin Towers exist at the center not as they stood in 2000, rather as a bulwark, protecting the center. Their windows amber-gold streaking curves, but in Chagall's world they are simply part of the backdrop for more important matters: a pair of lovers float entwined in the center floating weightlessly over the city transformed into the shtetl. The fiddler — his most persistent figure, the soul of the shtetl carried into every new world — plays on the left, hovering in the air. A goat, legs paddling upward as if swimming through the night.
+
+A tiny floating village church from Vitebsk drifts at left, because Chagall could never quite leave his hometown behind, even when painting New York.
+
+The moon and the sun have faces. They always do, in his world.`},
+
+{letter:'D', name:'Stuart Davis', tag:null, img:'davis', text:`The piece channels several of Davis's signature moves: flat, unmodulated color blocks in his characteristic palette of cadmium red, cobalt blue, mustard yellow, and emerald green; bold black outlines flattening every form; fragmented text ("NEW YORK HARBOR") floating as a compositional element the way Davis worked words into paintings like Lucky Strike and Visa; and an overall syncopated rhythm where shapes jostle against each other like jazz improvisations.
+
+The Twin Towers anchor the left side as they would have dominated this view in 2000, with the Brooklyn Bridge sweeping across the foreground in angular golden cables. Davis never slavishly copied what he saw — he compressed, abstracted, and jazzed it up — so the skyline here is recognizable but freely reinterpreted.`},
+
+{letter:'D', name:'Willem de Kooning', tag:null, img:'de_kooning', text:`The Twin Towers dominate the left-center just as they would have — those pale, shimmering verticals with de Kooning's characteristic raw-white paint drags slashing across them. The Empire State Building rises to the right with its Art Deco setbacks, and a suggestion of the Chrysler's distinctive cap appears further east.
+
+The style draws on several de Kooning hallmarks: the fleshy pink-and-ochre palette bleeding into architectural forms, aggressive horizontal smears across the sky (recalling his "Woman" series' gestural violence), the heavy impasto whites dragged over the city mass, the murky greenish Hudson rendered in paint-drag strokes, and that characteristic tension between figuration and dissolution — the skyline almost dissolves into the sky rather than sitting cleanly against it.`},
+
+{letter:'D', name:'Robert Delaunay', tag:null, img:'delaunay_r', text:`The Twin Towers dominate the center in Delaunay's signature simultaneous contrast — the North Tower blazes in cadmium yellow against the cobalt sky, while the South Tower answers in vermillion red. The rest of the Financial District cascades outward in fractured color planes of violet, emerald, and orange.
+
+The concentric disc motifs (his "Formes Simultanées") appear as a solar form in the upper right, a moon-like disc upper left, and smaller discs echoing across the composition — Delaunay believed pure color contrasts could express light without representation.
+
+The sky is broken into Cubist-inflected wedges of deep cobalt and ultramarine, the East River holds reflected color planes below, and diagonal slashes of violet and green cut across the composition in the fragmented, prismatic way Delaunay applied to the Eiffel Tower in his 1910s series. A ghost of the Brooklyn Bridge anchors the left foreground.`},
+
+{letter:'D', name:'Sonia Delaunay', tag:null, img:'delaunay_s', text:`Simultaneous contrast — the sky is divided into bold, flat color wedges (deep orange, golden yellow, violet, cobalt) that vibrate against each other rather than blending. Delaunay believed colors could only be truly understood through their relationships with adjacent hues.
+
+Orphic circles — her recurring motif of concentric ring clusters appears in the sky and on the water, creating rhythmic focal points that pull the eye across the composition.
+
+Color-block architecture — rather than detailed facades, the skyline buildings become bold geometric slabs in her characteristic palette of coral-red, turquoise, amber, violet, and cobalt. The Twin Towers (still standing in 2000) are rendered in near-white to make them tower luminously above the colored mass.
+
+Textile rhythm strips — the narrow horizontal bands of contrasting color across the waterline echo the color rhythms she used in her famous fabric and textile designs of the 1920s–30s.
+
+Reflection as abstraction — the East River becomes pure horizontal color stripes, with the WTC towers dissolving into shimmering color blocks in the water below.`},
+
+{letter:'D', name:'Marcel Duchamp', tag:null, img:'duchamp', text:`Fragmentation and rotation — The Twin Towers and surrounding buildings are slightly tilted against each other, refusing to sit in conventional perspectival space. Duchamp distrusted the "retinal" in art.
+
+The Large Glass — The sky is divided by hairline cracks, referencing The Bride Stripped Bare by Her Bachelors, Even, and the work is explicitly labeled along the river line.
+
+The 3 Standard Stoppages — The measurement bar across the promenade alludes to Duchamp's "canned chance," where he dropped meter-long threads and preserved their random curves as new units of measure.
+
+Rotoreliefs — The concentric circle in the corner evokes his spinning optical discs, here repurposed as a "skyline optique."
+
+Chess notation — A board fragment sits on the promenade; Duchamp famously gave up art for chess and would have found the skyline's geometry more interesting as a problem of knight's moves than as scenery.
+
+Mechanical drafting aesthetic — The title block, compass rose (deliberately mis-oriented), hatching patterns, and stenciled labels all echo the technical drawing style of The Large Glass's preparatory notes.
+
+The Twin Towers stand as the dominant readymades — unremarkable industrial objects elevated by context and framing, which is precisely Duchamp's game.`},
+
+{letter:'E', name:'Richard Estes', tag:null, img:'estes', text:`Estes stands at the head of American Photorealism, and his method inverts nearly everything Thiebaud's does: where Thiebaud simplifies and saturates, Estes accumulates detail until the painted surface reads as more informationally dense than an ordinary photograph. His signature terrain is reflection — storefront glass, chrome, wet pavement — surfaces that let him paint two or three overlapping realities in a single pane: the street behind the viewer, the interior beyond the glass, the sky above, all compressed into one plane without a single brushstroke calling attention to itself.
+
+Applied to the Brooklyn Heights view, that method turns the Promenade railing and the East River into the picture's real subject as much as the skyline itself. Estes would render the water not as a flat wash but as a broken mosaic of reflected light — the Towers' pale verticals fractured and re-assembled across the chop, doubled by every ripple. The railing, benches, and lamp posts in the foreground would be rendered with the same unblinking clarity as the buildings a mile away; Estes famously refuses the soft-focus hierarchy of normal vision, where the eye lets background go soft. Everything is in focus, everything is legible, which paradoxically makes the image feel more like a held breath than a snapshot — reality with its usual perceptual editing switched off.
+
+There's also a structural discipline underneath the surface dazzle: Estes typically builds his compositions from strong horizontal and vertical bands — here, the railing line, the water line, the skyline's roofline — locking the towers into a geometry as rigid as the grid of a window frame. The effect on this particular skyline is almost architectural-document in its precision, which gives the Twin Towers a kind of factual, undeniable presence — not remembered, but recorded, pane by pane, exactly as they stood.`},
+
+{letter:'F', name:'Helen Frankenthaler', tag:null, img:'frankenthaler', text:`Helen Frankenthaler invented the soak-stain technique in 1952 with "Mountains and Sea," working on raw unprimed canvas laid flat on the floor, thinning her oil paint to the consistency of watercolor and pouring it directly onto the weave. The paint didn't sit on the surface — it became the surface, staining the cotton fibers the way dye enters cloth, with no membrane between color and ground. The result was something no one had made before: color that was atmospheric rather than applied, that seemed to emanate from inside the canvas rather than rest on top of it.
+
+The composition is built in six pours, each layer staining over and through what came before. The large rose-pink field is the sky as feeling — warm, expansive, tilted slightly from upper-left, bleeding softly at its edges into bare canvas. The cerulean blue arrives from the upper right and seeps left, meeting the rose at the center in a zone of lavender blush where the two colors mix in the fiber. Pale gold crosses the horizon like diffuse city light. Teal pools in the water band, deeper at center-left, bleeding up into the gold. A warm salmon-orange warms the Brooklyn foreground.
+
+The Twin Towers are the two vertical concentrations of deep violet — the zones where the painting's most intense dark pigment gathered, twice, in two parallel columns running from the top edge down through the skyline into the water's reflection. They are never described. They are the places where the color went deepest, where the pour returned, where the canvas holds the most stain. Between them a thin reserve of bare canvas breathes — a gap of raw linen that is the most precise thing in the painting, and the least labored.
+
+Frankenthaler said that a really good picture looks as if it happened at once. This one tried to honor that.`},
+
+{letter:'G', name:'Milton Glaser', tag:null, img:'glaser', text:`Bold flat color fields, strong black outlines, a limited but vivid palette of cobalt, cream, brick red, and gold, and the graphic simplicity that defined his work. From the "I ♥ NY" logo to his New York magazine covers, his style was distinctively uncluttered.
+
+The Twin Towers dominate the left skyline as they would have that year, with their characteristic horizontal window bands rendered as Glaser-style stripes. The Brooklyn Bridge is rendered with its Gothic stone towers and signature cable web, and the Promenade foreground features the lollipop trees and iron railing that make Brooklyn Heights one of the city's great vantage points. The crescent moon in the upper right is a nod to Glaser's love of poetic, unexpected touches.`},
+
+{letter:'H', name:'Keith Haring', tag:null, img:'haring', text:`Twin Towers dominate the center — unmistakably the skyline's defining feature before 9/11, with Haring's characteristic grid-line window pattern and radiating energy lines shooting from the antenna.
+
+Haring's visual vocabulary throughout: thick black outlines, flat saturated colors (red, yellow, teal, purple, orange), dancing figures on the promenade, a dog, scattered dots and hearts, and the signature energy dashes emanating from figures.
+
+Brooklyn Bridge peeks in from the right, and the turquoise East River is alive with ripple lines, while figures stroll the promenade in the foreground — a nod to how Brooklyn Heights residents actually experienced this iconic view in 2000.`},
+
+{letter:'H', name:'Hans Hofmann', tag:null, img:'hofmann', text:`The composition leans hard into Hofmann's famous push-pull theory — the idea that color planes create spatial tension without literal perspective. The Twin Towers dominate as two great white-and-shadow rectangles, the most literal homage to Hofmann's beloved vertical slabs. Their warm ochre light-strike and cool blue-gray shadow faces are doing the spatial work.
+
+The vermillion block (lower center-right) and cobalt rectangle (mid-right) are classic Hofmann counterpoints — chromatic accents that "pull" the eye back against the towers' "push" forward.
+
+The cadmium yellow patch floating in the upper-left sky and its deep purple answer in the upper-right come straight from Hofmann's late paintings — seemingly arbitrary color planes that charge the atmosphere.
+
+The East River is a cool horizontal band, and the Brooklyn Heights foreground is a deep terre verte — earthy, grounding, recessive — which lets the city planes advance.`},
+
+{letter:'H', name:'Edward Hopper', tag:null, img:'hopper', text:`The Twin Towers dominate as they would have — massive, geometric, bathed in late-afternoon sun with their western faces catching warm ochre light and their shadowed flanks receding into cool darkness. Hopper was drawn to that tension between illuminated and unlit planes.
+
+The solitary figure at the railing is pure Hopper — a person from behind, anonymous, contemplating a vast urban scene from which they seem disconnected. His figures rarely interact; they face away, lost in something private.
+
+The theatrical shaft of afternoon light falling across the promenade stones, the lamp post casting its long diagonal shadow, and the near-empty walkway all borrow from his vocabulary — urban spaces that feel inhabited but lonely, lit with a precision that feels almost staged.
+
+The palette leans into his characteristic warm amber and dusty ochre for sunlit surfaces, cool blue-grey for shadow and distance, with the water rendered as flat horizontal strokes rather than sparkle.`},
+
+{letter:'I', name:'Robert Indiana', tag:null, img:'indiana', text:`Indiana was the poet of the American sign, the stencil, the commercial typeface repurposed as fine art. His work is built from flat hard-edge color fields in the primary trinity — red, yellow, blue — separated by thick black rules, with words and numbers doing the emotional heavy lifting that most painters assigned to brushwork. The composition reads the way a roadside sign reads: instantly, frontally, without ambiguity.
+
+The twin registers of sky are cobalt blue above and cadmium yellow below, with his star-and-ring motif centered in the blue band — a heraldic device borrowed from American vernacular signage and the Pennsylvania Dutch tradition he grew up near. LOVE spans the yellow sky in four block-letter panels, alternating blue and red, the way he scattered those four letters across canvases and sculptures from 1964 onward.
+
+The Twin Towers are rendered as two tall black rectangular panels at the exact center of the composition, each bearing the stacked word ONE — an echo of his 1960s "ONE" paintings and the New York State Lottery poster that briefly made him famous. The number ONE also carries its quiet weight here, in 2000, when both towers still stood. The rest of the skyline is a flat black silhouette on red, the Empire State distinguishable by its thin spire.
+
+The water band is deep blue with EAT stenciled across it in gold — Indiana's most charged single word, from his 1962 neon, a word that meant hunger, America, desire, and advertising all at once. The foreground announces NEW YORK in blue on yellow, flanked by red diamonds with gold centers. BROOKLYN is quietly lettered just above it. The year 2000 is distributed across four numbered rings at the corners and flanks, assembled as a puzzle.
+
+Indiana always believed that words were images and images were words. This one says what it means.`},
+
+{letter:'J', name:'Jasper Johns', tag:'Target / Map', img:'johns_target', text:`Flat planes, target/map sensibility, and that stenciled, encaustic-textured palette. The Twin Towers anchor the skyline alongside the rest of lower Manhattan's silhouette across the East River. Signature devices throughout: the flat, unmodulated planes of color, the stenciled "2000" pressed into the upper corner like one of his number paintings, dense cross-hatching textures standing in for his encaustic surface buildup, and a muted, slightly chalky palette of ochres, grays, and brick red rather than naturalistic color. The promenade railing in the foreground keeps the Brooklyn Heights vantage point legible without tipping into illustration.`},
+
+{letter:'J', name:'Jasper Johns', tag:'Flag', img:'johns_flag', text:`This plate commits fully to Johns's flag-painting conceit. The entire composition is structured as an American flag: thirteen encaustic-textured stripes of red and off-white cream organize the sky and river, and the blue canton in the upper left replaces the star field with the Manhattan skyline silhouette — the Twin Towers rising unmistakably from within it, their window-grid hatching echoing the stars they displace. This is precisely the kind of conceptual substitution Johns practiced: a familiar symbol overwritten with new content, yet the flag-ness remains legible.
+
+The skyline on the right half of the flag — in cream against red stripes — reprises the towers at larger scale, now ghosted into the stripe field rather than contained, the way Johns would let an image bleed ambiguously across zones. The stenciled "2000" is pressed lightly into the red field in the flag-painting tradition of embedded text, and the cross-hatching throughout stands in for the encaustic wax buildup that gives the real flag paintings their dense, almost geological surface.`},
+
+{letter:'K', name:'Ellsworth Kelly', tag:null, img:'kelly', text:`Kelly's method was always the same: he looked at something in the world until he could see the shape it made, separate from everything else it was. A staircase shadow. The gap between two buildings. The silhouette of a bent wire. He extracted that shape and rendered it in flat unmodulated color against a flat unmodulated ground, with no further intervention. No sky, no atmosphere, no light, no texture, no expression. Just the edge of the shape against the field, as exact as he could make it, and the relationship between the two — proportion, tension, balance — doing all the work.
+
+The entire content of this painting is the black silhouette of the Manhattan skyline against a field of pure cadmium red. That's it. Kelly would allow nothing else. The Twin Towers are the two tallest verticals at the composition's center, rising considerably higher than everything around them — the building profile steps down sharply on both sides from their summits, and the Empire State Building's antenna is the only other form that approaches their height, to the left. The generous field of red above the silhouette is not empty; it is the sky, the harbor, the air of the harbor, the distance — rendered as pure color because color is what distance actually is.
+
+Kelly said he wanted to eliminate the "I made this" from his paintings. The shape came from looking; the color came from choosing; the rest came from trust in the relationship between the two. The red makes the black shape feel weightless and slightly dangerous. A different color — blue, say, or white — would make a completely different painting with the same shape. That's the whole argument.`},
+
+{letter:'K', name:'Tony King', tag:null, img:'king', text:`King began his career as an abstract painter employing a reductionist approach, using geometric forms incorporating illusionistic space and complex color arrangements. The composition is a strict orthogonal grid of rectangular cells — no diagonals, no gestural marks, nothing that a T-square and ruler couldn't produce — but the interest lies entirely in the color relationships and the spatial push-pull they create. Warm ochres, siennas, and ambers advance toward the viewer; cool slate blues, grey-greens, and deep teals recede. The result is a composition that appears to have depth without any perspectival drawing whatsoever — pure color doing the work of space.
+
+The seven horizontal registers map loosely to the view: pale cool blues for the upper sky, a complex mid-sky of alternating warm and cool intervals, a lower sky zone where newsprint collage elements are embedded (the city-as-text, the newspaper as found urban material), the skyline zone in rich earth tones, the deep receding cool of the East River, and two foreground registers of advancing warm ochre and sienna, the lower one again threaded with newspaper. The Twin Towers are present as the two central pale vertical columns — the lightest, most spatially ambiguous hue in the skyline row — flanked by dark cool tones that push them forward. Their pale echoes appear in the water below, slightly muted.
+
+King showed this work in SoHo through the 1970s and 80s, in the same neighborhood as the Twin Towers he's here, obliquely, evoking. The painting doesn't name anything. It just holds the colors in relation and lets the eye find its own distances.`},
+
+{letter:'K', name:'Franz Kline', tag:null, img:'kline', text:`Bold, raw black forms on an off-white ground. The composition centers on the twin towers of the World Trade Center as they would have appeared in 2000: two dominant vertical thrusts dwarfing the surrounding mass of lower Manhattan.
+
+Kline worked with house-painting brushes, so the "strokes" here are thick, blunt rectangular forms rather than delicate lines — his architecture was always about force and weight, not outline. The horizontal tension beam connecting the two towers, the cable sweeps of the Brooklyn Bridge at left, the stepped recession of buildings toward the right, and the mirrored reflections dissolving into the water below all borrow from his visual language: black on white, presence against absence, the city as pure structural energy.`},
+
+{letter:'K', name:'Peter Kozlov', tag:null, img:'kozlov', text:`The photographic precision of light and shadow, the luminous quality of the glass-and-steel facades catching afternoon sun, the shimmering East River with its layered reflections, and the rich atmospheric depth that makes his work feel like a very fine photograph rather than a painting.
+
+Most importantly for 2000: the Twin Towers dominate the skyline as they actually did — WTC 1 (North Tower) with its rooftop antenna soaring highest, and WTC 2 (South Tower) just behind and to the right, both rendered with the gleaming, almost celestial quality their facades had in strong afternoon light.
+
+The Brooklyn Heights Promenade is in the foreground with its characteristic railing, benches, shade trees, and a couple of strollers — the scene any New Yorker would have known in that last quiet year before the world changed.`},
+
+{letter:'K', name:'Lee Krasner', tag:null, img:'krasner', text:`Krasner spent her career being read in relation to Pollock, which has obscured how distinct her own vocabulary was — more structured, more willing to return to figuration and collage, and built on a rigorous formal training (under Hans Hofmann) that gave even her most gestural canvases an underlying architecture Pollock's didn't share. Her "Little Image" paintings of the late 1940s worked in dense, all-over hieroglyphic marks; her later Umber and Primary Series canvases, painted through insomnia in the years after Pollock's death, swung to enormous, slashing, biomorphic forms in restricted palettes — black and raw umber in one body of work, then a sudden return to hot color.
+
+Turned on the Brooklyn Heights skyline, Krasner's method wouldn't preserve the silhouette so much as consume it. The Towers' twin verticals, the river's horizontal, the broken rhythm of the mid-rise cornices — these would survive only as compositional pressure, the ghost of a structure felt underneath slashing diagonal strokes and torn, collaged-in fragments rather than seen outright. She often cut up her own earlier canvases and charcoal drawings to reassemble as collage elements within a new painting; one could imagine a Krasner treatment here literally incorporating torn fragments of an Estes-like reflection or a Youngerman color-shape, worked back into a new all-over field, the skyline's specific facts sacrificed to the painting's internal, gestural logic.
+
+Scale would matter as much as mark-making. Krasner's late canvases are physically large, meant to be worked close-up and read as total environments rather than framed views — so the East River and the skyline beyond it wouldn't sit at a comfortable pictorial distance; the paint's own energy would crowd the viewer, umber and black strokes rearing up where the water should recede. What's lost is any sense of the towers as landmarks to be recognized; what's gained is the feeling of the skyline as raw material for an act of painting that was, for Krasner, always as much about survival and assertion as about depiction.`},
+
+{letter:'L', name:'Fernand Léger', tag:null, img:'leger', text:`Bold black outlines encasing flat, geometric forms; a palette of cream, Léger-red, cadmium yellow, and steel blue; mechanical repetition in the window bands; cylindrical tube motifs floating in the composition; and a simplified human figure on the promenade below. The Twin Towers dominate the skyline as they did in 2000, with the World Financial Center's distinctive domed rooflines visible to their left and the Brooklyn Bridge cable work entering from the right.`},
+
+{letter:'L', name:'Roy Lichtenstein', tag:null, img:'lichtenstein', text:`The entire composition is a single comic panel, complete with thick black border. The sky is pure Ben-Day dots in blue — that grid of printed circles that Lichtenstein lifted from cheap commercial printing and made into the most recognizable sky in modern art. The clouds are flat white shapes with bold black outlines, the kind that appear in every newspaper funny page and war comic from the 1950s. A speech bubble erupts from the upper right, because in Lichtenstein's world even landscapes have inner monologues — and this particular thought, about two towers still standing, carries the weight of what we know that the speaker in 2000 did not.
+
+The Twin Towers are rendered in his signature manner: flat architectural forms, the North Tower white with a fine grid of blue Ben-Day dots suggesting its glass facade, the South Tower cream-yellow with a lighter red dot grid, each with a bold highlight stripe down the left edge — the single device he used to suggest both flatness and light at the same time. Buildings flank them in alternating primaries: red, white, blue, yellow, all hard-edged, all outlined in black at least three pixels wide.
+
+The East River is cyan Ben-Day with three of his stylized wave lines — borrowed from his "Seascape" series of the 1960s. The foreground is red Ben-Day, the warmest zone, closest to us. A yellow railing stripe and its black posts mark the promenade. A woman stands looking out at the towers — large-eyed, red-lipped, dark-haired, in a red dress — Lichtenstein's eternal protagonist, the woman from the romance comics, who always seems on the verge of saying something definitive about modernity.
+
+The yellow caption box at lower left names the scene, the way those boxes always did: declaratively, a little flatly, as if the facts were self-evident. They were, and they weren't.`},
+
+{letter:'M', name:'Peter Max', tag:null, img:'max', text:`Peter Max arrived in New York in 1953 as a teenage immigrant and fell permanently in love with the city. By the late 1960s he had developed a style so distinctive it became synonymous with the era: explosive concentric rainbow arcs sweeping across the sky, Day-Glo flat colors bounded by thick black outlines, floating figures in electric hues, stars, peace signs, doves, and always the sense that the universe is fundamentally joyful and on your side.
+
+The composition is organized around his signature rainbow halo: sixteen concentric arcs cascade from deep violet through every frequency of the spectrum, converging behind the Twin Towers, which glow — one in electric cyan, one in acid green — against the cosmic dark. A central sun halo radiates behind them. The rest of the skyline is a row of flat-color buildings in Max's palette: hot pink, orange, purple, chartreuse, cobalt, each with thick black outline, each a different Day-Glo tone, the city as a festival of primaries.
+
+A cosmic runner floats in the upper right, hair and limbs streaming, the figure that appeared in thousands of Max posters. A dove drifts at left. A heart, a butterfly, a peace sign, scattered stars with thick outlines — all the symbols of his visual vocabulary. The East River shimmers with cyan, gold, and pink reflection lines. The foreground is deep cosmic violet with rainbow accent bands, stylized trees in green and purple, and two of his characteristic outlined profile figures.
+
+Across the bottom, in his bold stencil lettering: LOVE • PEACE and NEW YORK 2000 — because Max always signed his paintings with optimism.`},
+
+{letter:'M', name:'Joan Miró', tag:null, img:'miro', text:`The canvas is organized into flat color planes the way Miró always worked: cobalt blue sky, a cadmium yellow horizon band, a crimson slash of atmosphere, dark teal for the East River, and a warm golden ochre for the Brooklyn foreground. Within these planes, architecture has dissolved into signs. The Twin Towers become two great totems at the center — one white with a staring eye and a gold star on its antenna, one cobalt blue bearing a crescent-and-circle glyph. They are not buildings so much as presences, hieroglyphs for "tower."
+
+The other buildings are Miró's primary vocabulary: bold black outlines, flat red, white, yellow, and blue rectangles punctuated not with literal windows but with circles, small squares, and triangles — the building as letter in an alphabet only Miró could read. The sky is populated with his recurring obsessions: a large eye with lashes, a yellow star, a crescent moon, a floating red amoeba, scattered dots. Three white circles sit on the undulating horizon tension line like punctuation marks on a sentence.
+
+In the golden foreground, two stick figures dance with arms outstretched — the eternal Miró dancers, delighted to be alive and in Brooklyn. A large red biomorphic shape broods at center, one eye open. A bold black bull's-eye anchors the right. Three fish swim in the dark river. The promenade railing is reduced to a single wavy black line — one of the most Miró things imaginable.
+
+He would have loved New York, but only on his own terms.`},
+
+{letter:'M', name:'Joan Mitchell', tag:null, img:'mitchell', text:`Mitchell's signature approach is all there: the sky built up in layered horizontal sweeps of blue-grey, lavender, and pale gold; the city mass rendered as a dark abstract block rather than precise architectural record; the East River alive with gestural slashes of teal, cobalt, and reflected light. Bold individual marks — cadmium yellow, violet, red-orange, white impasto strokes — cut across the composition with the restless energy that defined her work. The foreground shore is a dark earthy strip, loosely defined, anchoring the whole scene.
+
+Mitchell rarely painted cityscapes — she was more drawn to landscape and nature — but her New York years deeply informed her palette and the emotional intensity she brought to color. This plate imagines how that vocabulary might have met the view she would have known.`},
+
+{letter:'M', name:'Piet Mondrian', tag:null, img:'mondrian', text:`The composition uses his characteristic vocabulary: bold black grid lines carving the canvas into rectangular cells, filled with primary red, blue, and yellow against white and near-white. The Twin Towers — still standing in 2000 — dominate the center-right as tall vertical blue cells, their antenna spires capped in black. Yellow cells evoke the morning sky flanking the skyline, while the East River is rendered as alternating blue and neutral bands with subtle horizontal reflection lines. The Brooklyn Heights promenade and brownstone rooftops anchor the foreground in dark, red, and yellow blocks.
+
+Mondrian would likely have approved of Manhattan — a city already built on a grid.`},
+
+{letter:'M', name:'Robert Motherwell', tag:null, img:'motherwell', text:`Here the skyline becomes an elegy — which feels exactly right for Motherwell, and for this particular view in 2000.
+
+The composition draws on his "Elegy to the Spanish Republic" series: slow, massive black ovoid-rectangular forms pressing against a raw ochre ground, breathing with weight and grief rather than geometry. The Twin Towers are rendered as the two tallest pillars at the center — monumental, inevitable, slightly apart from each other, the way Motherwell's paired forms always suggest both presence and loss. The crimson slash cutting through the dark water band is pure Motherwell — that wound of pigment he used to introduce mortality into abstraction.
+
+The Brooklyn Heights foreground is a single black earth-mass, the way he often anchored his elegies with a crushing horizontal weight at the base. The ochre sky is uneven and raw, suggesting unprepared linen canvas — his preferred ground in the 1960s and 70s. Scattered crimson ellipses punctuate the sky like dried paint marks, or like the small formal accents he used to give his large fields a sense of pulse.
+
+Motherwell said the Elegies were about "the contrast between life and death." Seen now, this view carries that weight literally.`},
+
+{letter:'N', name:'Kenneth Noland', tag:null, img:'noland', text:`Kenneth Noland arrived at the chevron format around 1962, after several years of concentric circle paintings. The shift was decisive: where the circles were centered, mandala-like, anchored to a point, the chevrons were directional — they pointed, they moved, they swept upward from the bottom edge and implied something beyond the top of the canvas. He worked on unprimed cotton duck laid flat on the floor, pouring thinned acrylic so that color stained the weave rather than sitting on it, the way Frankenthaler had taught him. Then tape gave him the hard edges — clean, exact, without any trace of the hand.
+
+The composition here runs seven chevron bands from outermost to innermost: deep indigo-violet for the harbor and the deep Brooklyn mass, sienna-orange for the warm foreground earth, teal for the East River, cerulean for the dominant sky field, rose-red for the emotional upper sky, pale gold for the luminous glow of city light, and a near-canvas white for the innermost band. Between each band the raw linen shows through — not as accident but as interval, as rest, as the silence between notes that makes the notes audible. Noland always said the bare canvas was as much the painting as the color.
+
+The Twin Towers are the central reserve: two narrow vertical strips of raw canvas at the exact apex where all the chevrons converge, running from the top edge down into the color field, splitting apart at a gap of darker linen. They are not painted — they are what was not painted. The chevrons part around them the way water parts around a pier. The antenna rises from the left tower as a thread of bare canvas four pixels wide. The whole structure of the painting points at them without ever depicting them, the way all those V-shapes have always pointed at whatever matters most.`},
+
+{letter:'O', name:'Georgia O\u2019Keeffe', tag:null, img:'okeeffe', text:`O'Keeffe's signature dusk palette: deep violets sliding into rose and amber, the sun rendered as a soft glowing disc rather than a literal source of light. The towers themselves are simplified into smooth, almost sculptural silhouettes — flattened and elongated the way she treated New York buildings in her 1920s skyline paintings, with a few echoing curves in the sky and water rather than crisp detail. The East River picks up the warm light in horizontal bands, grounding the whole scene the way she'd let color do the work instead of texture.`},
+
+{letter:'O', name:'Claes Oldenburg', tag:null, img:'oldenburg', text:`The Twin Towers have that characteristic soft, slightly-sagging vinyl quality — as if they were enormous inflatable sculptures rather than steel-and-glass. The Empire State Building's spire droops gently, rubber rather than rigid. The Chrysler Building's iconic sunburst crown melts at the edges, its eagle gargoyles reduced to soft blobs. The Brooklyn Bridge cables hang with exaggerated languid curves. Even the trees are pure Oldenburg — those rounded, bulbous masses he favored in his large-scale soft sculptures.
+
+The palette is deliberately warm and muted, like one of his "ghost" versions of monumental objects, seen in the amber late-afternoon light that often bathed this view from the Promenade.`},
+
+{letter:'P', name:'Pablo Picasso', tag:null, img:'picasso', text:`The painting works in the language of Analytic and Synthetic Cubism simultaneously. The sky is broken into overlapping angular planes of grey-blue, ash, and warm ochre — not one sky but many skies at once, as if the canvas records the view at several moments and from several positions superimposed. Each building is rendered with its characteristic Cubist three-body: a front face (lighter tone), a side face (darker, suggesting shadow), and a top face (near-white, implying the roof seen from slightly above) — all three visible at once, the way a folded piece of paper would reveal its geometry if you could walk around it and hold the image in your mind simultaneously.
+
+The Twin Towers dominate the center as two massive angular columns, each with multiple facets. Their corner — the edge where front and side planes meet — is the moment Picasso loved most: the line that implies three-dimensional volume through purely flat means. A face emerges between them, as Picasso always embedded faces in his compositions: an eye, a brow-line, the bridge of a nose — seen in profile on one side and frontally on the other, both at once.
+
+The Empire State has a face too, if you look: a single eye set in its midsection, a faint curve of mouth below. The river is a series of tilted planes of grey-blue at different depths, the water as something that can be looked at from both above and straight on in the same glance.
+
+In the foreground, two Brooklyn figures look out at the skyline — a woman at center whose face is the most fully developed Cubist portrait in the picture, profile and front view merged into a single impossible-and-completely-truthful image, and a second figure at far right who has barely turned. Their angular black hair, the flat planes of their faces, their eyes displaced from anatomical position to pictorial necessity — all of it is Picasso insisting that painting is not a window but a mind.`},
+
+{letter:'P', name:'Jackson Pollock', tag:null, img:'pollock', text:`Pollock worked on raw or barely primed canvas laid flat on the floor, moving around all four edges, pouring and dripping thinned enamel from a can or hardened brush, building up layers over weeks. His palette in the great works of 1947–1950 — "Number 1," "Autumn Rhythm," "Lavender Mist" — was surprisingly consistent: black commercial enamel as the dominant nervous web, aluminum house paint as the bright over-layer, cadmium yellow as the warm accent, raw sienna or indian red as the earthen underpaint. No sky blue, no horizon green. The landscape entered through the body, not through observation.
+
+The Twin Towers are present here as two vertical corridors of intensified gesture — the two zones where the black lines are densest, where strokes cross and recross and pool at the bottom, where yellow and white concentrate. They are not depicted; they are accumulated. If you step back and let the eye go soft, two vertical presences emerge from the web, slightly taller, slightly more energized than their surroundings — the way a figure can emerge from an all-over field when the eye finds an axis to follow. Paint accumulates at their bases like water finding its level.
+
+The rest of the canvas is the harbor, the sky, Brooklyn — all equally present, all equally dissolved into the same continuous field of mark. The great horizontal sweep of black across the midpoint is the waterline, the most emphatic single gesture, the one that would have required the longest stride.
+
+Pollock said he painted what he was, not what he saw. On East Ninth Street, before he left for Springs, he could have seen these towers any morning. This is what they felt like.`},
+
+{letter:'R', name:'Robert Rauschenberg', tag:null, img:'rauschenberg', text:`Combine painting elements — strips of newsprint collage in the sky corners, with faint ruled text lines suggesting newspaper fragments pulled from the everyday world.
+
+Silkscreen/transfer echoes — the Twin Towers (still standing in 2000, antenna and all) appear as a ghosted repeat to the right, mimicking his photo-transfer silkscreen process.
+
+Painterly marks and drips — gestural horizontal sweeps across sky and river, paint drips descending from the WTC, and color-field rectangles in red and ochre bordering the frame.
+
+Earth-tone layering — the Promenade foreground uses his characteristic crosshatched browns and blacks, with the railing rendered as a flat graphic element rather than illusionistically.
+
+Fragmented text — a barely-visible stenciled "NEW YORK" in the sky and "2000" in the river, the kind of found-language intrusion he loved.
+
+The East River carries broken reflections of the towers, and the Brooklyn Bridge is suggested gesturally at right — present but not labored over, the way Rauschenberg treated recognizable imagery: real but dissolving into the surface.`},
+
+{letter:'R', name:'Ad Reinhardt', tag:null, img:'reinhardt', text:`Reinhardt's late "black paintings" work almost entirely in near-black value shifts rather than hue or contrast — so the towers here read less as illustration and more as a grid of barely-differentiated dark rectangles you have to let your eyes adjust to. The Twin Towers are present as the two tallest, slightly separated forms near the center, true to a circa-2000 view from the Brooklyn Heights promenade, but rendered with the same quiet, almost ascetic flatness as everything else — no skyline glamour, no warm light, just stacked planes of near-equal darkness.`},
+
+{letter:'R', name:'Bridget Riley', tag:null, img:'riley', text:`Undulating horizontal stripes fill the sky — her most iconic device, where parallel bands create the illusion of movement and shimmer.
+
+Vertical stripes compress and warp through the building silhouettes, densifying dramatically around the Twin Towers, mimicking how Riley's work distorts near focal masses to create tension and visual pull.
+
+The water reflection uses widening horizontal ripples — stripes that expand as they recede downward, the inverse of how they'd behave in a true reflection, creating that characteristic eye-vibration.
+
+The black-and-white palette is pure Riley: she famously worked almost exclusively in monochrome through the 1960s (Movement in Squares, Fall, Blaze), and the skyline — with the Twin Towers dominant, the lower Financial District buildings clustering to either side — lends itself perfectly to that geometric silhouette treatment.`},
+
+{letter:'R', name:'Mark Rothko', tag:null, img:'rothko', text:`Rothko stopped painting recognizable subjects around 1947 and spent the rest of his life developing a single format: two or three soft-edged rectangles floating on a toned ground, built up from many thin translucent layers of paint until the surface glowed with an inner light that no single opaque coat could produce. He worked large — the paintings were meant to surround the viewer, to be experienced as an environment rather than observed as objects — and he always specified they be hung low, close to the floor, so that the viewer stood inside the painting's field rather than looking down at it.
+
+The Seagram Murals (1958–59), which he eventually gave to the Tate rather than install in a restaurant, are the closest precedent for this painting: deep wine-red and burgundy fields, near-black rectangles with warm undertones, the whole register tuned to the threshold between presence and extinction.
+
+Two near-black vertical forms float in the upper field, taller than they are wide, slightly different in height and width, their edges feathered by successive thin washes until the boundary between them and the surrounding wine-red is not a line but a breath — you cannot say exactly where the tower ends and the field begins. The gap between them is a narrow column of slightly warmer dark, the sky between the towers carried as a sliver of heat. Their bases dissolve into the boundary between the upper and lower fields, going down into the warm sienna earth without touching it, held just above it by the thinnest margin of space.
+
+Rothko said he wanted to paint violence and tragedy. The late work, with its darkening palette and increasingly compressed forms, was understood by many — including Rothko himself — as a kind of prophecy. He painted this in 2000, in this reading, without knowing what he was painting. The painting knew.`},
+
+{letter:'R', name:'Ed Ruscha', tag:null, img:'ruscha', text:`Flat, bleached color fields with no gradients or atmosphere; the cityscape treated as pure graphic geometry — the Twin Towers are just two dominant rectangles, slightly taller and cooler in tone than everything around them; a strict horizontal band structure (sky / buildings / river / promenade) that feels more like a commercial sign layout than a landscape painting; minimal window detail, suggested rather than depicted; and the deadpan stencil-font text label at the bottom, which Ruscha almost always included — declarative, geographical, stripped of sentiment.
+
+The palette is deliberately desaturated and warm-cool — the bleached linen sky, slate-grey towers, steel-blue river, and dark asphalt foreground — echoing how Ruscha drained the romance out of iconic American vistas.`},
+
+{letter:'S', name:'Charles Sheeler', tag:null, img:'sheeler', text:`Charles Sheeler trained as a commercial photographer before he painted, and it shows: his canvases (American Landscape, 1930; the River Rouge Plant series) treat industrial structure with the same dispassionate exactness a blueprint would, stripping away weather, crowd, and incident until only volume, edge, and plane remain. He worked from his own photographs, then simplified further — flattening depth cues, sharpening every edge to a ruled line, removing brushwork almost entirely. Precisionism's whole claim was that American industrial form was already beautiful and needed no editorializing to prove it.
+
+Turned on this skyline, that discipline does exactly what the project asks: it refuses the towers any emotional register at all. Each building — including the two towers — is a single flat plane of color plus one darker "shadow face," the minimum information needed to read volume without ever suggesting light, weather, or time of day. There's no atmosphere in the sky, no shimmer on the river, no figure on the promenade. The reflections are compressed, muted repeats of the same flat shapes, present only because a river is a fact too. The towers are not the tallest thing because Sheeler wanted them to matter — they're the tallest thing because that's what a ruler would show. It's the most literal possible answer to the project's own mandate: architectural fact, and nothing else.`},
+
+{letter:'S', name:'Frank Stella', tag:null, img:'stella', text:`The Protractor series (1967–69) was Stella's most ambitious achievement in hard-edge abstraction and one of the largest and most complex bodies of work in postwar American painting. Each canvas was structured from semicircular bands derived from a protractor — a half-circle measuring instrument — interlocking in three configurations he called "interlace," "fan," and "rainbow." The colors were fluorescent alkyd paint applied with a roller, perfectly flat and even, separated throughout by narrow pinstripes of raw canvas — the unpainted gap that Stella had first used in his Black Paintings of 1958 to prevent any color from touching another, eliminating optical mixing at the boundaries. "What you see is what you see," he said, refusing any illusionism or expression.
+
+The Twin Towers are here the two dominant rainbow forms — two sets of concentric semicircular arcs whose centers sit on the bottom edge of the canvas, one slightly left of center (the North Tower), one to the right (the South Tower). Their arcs rise upward through the composition, filling the upper canvas with bands of magenta, orange, yellow, green, cerulean, violet, and hot pink — the full Protractor palette — each band separated by the characteristic bare-canvas pinstripe. Around them, fan arcs radiate from the bottom corners, and from the top corners large arcs sweep downward to interlace with the tower forms at the painting's center. The result is what Stella always wanted: a surface so completely covered, so fully activated, that the eye has nowhere to rest and nowhere to escape.
+
+The bare canvas that shows between every band is not nothing. It is the structure the arcs hang from, the silence that makes the colors audible, the line Stella inherited from Noland and Frankenthaler and pushed into pure system.`},
+
+{letter:'T', name:'Wayne Thiebaud', tag:null, img:'thiebaud', text:`Thiebaud built his reputation on pies, cakes, and lipstick tubes lined up under bakery light — but by the 1970s he had turned that same confectioner's eye on the land itself, painting the levees, rivers, and steep city grids around Sacramento with the same saturated palette and halation he'd used on a wedge of cake. Applied here to the Brooklyn Heights view, that vocabulary reads as a kind of optimistic distortion: the Twin Towers and their neighbors become simplified, cake-slice volumes, each one outlined in a heavy dark contour as if piped on with a pastry bag.
+
+The defining device is the halo — those unexpected slivers of blue, violet, and orange that run along the edge of every building and its shadow, a trick Thiebaud borrowed from watching color separate at the boundary of strong light. It has no real-world source; it's pure optical invention, and it's what keeps his cityscapes from ever settling into illustration. The lighting throughout is even and shadowless in the way a bakery case is lit — nothing atmospheric, nothing hazy, every building given equal, frontal clarity regardless of its distance from the viewer.
+
+The result sits at an odd, deliberate angle to nostalgia. Rendered in Thiebaud's hand, the pre-2001 skyline isn't elegiac — it's bright, appetizing, almost cheerful, which makes its status as a vanished view land differently than it would in a more somber or photographic treatment. The sweetness of the technique becomes, in retrospect, its own kind of poignancy.`},
+
+{letter:'U', name:'G\u00fcnther Uecker', tag:null, img:'uecker', text:`Here is Brooklyn Heights as Uecker would have made it — not painted, but struck.
+
+G\u00fcnther Uecker co-founded the ZERO group in D\u00fcsseldorf in 1958 alongside Otto Piene and Heinz Mack, in deliberate reaction against the emotional excess of Art Informel and Abstract Expressionism. His signature method — driving nails, by the hundreds or thousands, into wood panels coated in white paint — has nothing to do with drawing or gesture. It is entirely about what happens when raking light crosses a field of small physical protrusions: each nail casts a shadow whose length and direction depend only on where the light comes from and how far the nail stands proud of the surface. Uecker called this "the zero point" — the moment before expression, where structure alone generates image.
+
+Applied to this skyline, the method inverts the whole premise of painting a view. Nothing here is depicted; everything is driven. The sky is sparse and shallow — nails barely raised, shadows a few pixels long, the water's calm. The skyline band tightens the field, and the two towers announce themselves the only way this vocabulary allows: as the two columns where the nails are struck deepest and packed closest, throwing the longest shadows in the composition. They are not drawn taller. They are hit harder. The water repeats the pattern at lower intensity, exactly as a real reflection would soften a relief seen twice. The foreground, nearest the light source, carries the densest, darkest field of all — the promenade underfoot, always the most physically present thing in a Uecker relief.
+
+There is no color anywhere except the transition from raw white to shadow-grey to near-black. Uecker's white surfaces were meant to be indifferent to subject — a screen for pure physical event — and that indifference happens to serve the project's mandate better than almost anything else on the roster: the towers are not remembered, they are simply the place where the most nails went in. The relief doesn't know what it commemorates. It only knows where the light fell hardest.`},
+
+{letter:'V', name:'Vincent van Gogh', tag:null, img:'van_gogh', text:`The sky churns in those characteristic long sweeping arcs of cobalt and prussian blue, layered stroke over stroke the way he built up impasto on canvas. Stars pulse with halos of chrome yellow and amber, as they do in "The Starry Night" — less astronomical observation than emotional projection. The Twin Towers rise as the two dominant dark verticals at the center, their windows scattered like embers, warm yellows and oranges glowing against the near-black mass of the buildings themselves.
+
+The East River is rendered in agitated horizontal strokes of dark teal and prussian, the city lights dissolving into wavy reflections on its surface — the same treatment van Gogh gave the Rhône in his "Starry Night over the Rhône." The Brooklyn Heights promenade anchors the foreground in heavy earth browns, with the iron railings picked out in sienna and two cypress-dark trees twisting upward, his favored symbol of the boundary between earth and sky, life and eternity.
+
+He never visited New York, of course. But the city at night — its electricity, its verticals pressing into a restless sky — would have been irresistible to him.`},
+
+{letter:'V', name:'Victor Vasarely', tag:null, img:'vasarely', text:`Victor Vasarely called his method the "plastic alphabet": a unit form (here, a circle inside a square cell) repeated across a grid with systematic variation in size, color, and position to create the illusion of a curved surface bulging toward or receding from the viewer. His Vega series paintings from the 1960s used exactly this device — a regular grid of circles in squares, deformed so the whole field appeared to swell convexly like a sphere, or dimple concavely like a basin. The effect is not optical trickery but geometry: larger circles read as closer, brighter cells as illuminated, smaller and darker cells as receding into shadow and distance.
+
+This canvas is an 18×18 grid of 40-pixel cells. Two convex bulgings rise from the grid — the Twin Towers as topological events in the surface, columns of cells whose circles grow to maximum size and whose colors move through cobalt blue, warm gold, and near-white as they approach the apex. The dark corridor between them is the gap between the towers — cells so small and so dark they read as a vertical void, a narrow night between two peaks of light. The sky above arches as a separate convex dome in the upper rows, pale cerulean circling the peaks. A concave harbor depression sinks the grid inward — the East River as the deepest concavity in the field. The warm sienna foreground fills the lower third, circles growing steadily larger as they descend, the Brooklyn earth pressing forward as the towers recede upward.
+
+Everything is computed from distance functions. Nothing is drawn. The picture emerges entirely from the numbers.`},
+
+{letter:'W', name:'Andy Warhol', tag:null, img:'warhol', text:`The composition is a 2×2 silkscreen grid, the format he used for Marilyn Monroe, Jackie Kennedy, Mao, the electric chair, and the Campbell's soup cans: the same image repeated, the same stencil pulled through the squeegee each time, but with a completely different flood of ink color underneath. The skyline silhouette — derived from a photograph, as Warhol always worked, the hand removed in favor of the mechanical — is a single flat shape, no internal detail, no window, no shadow. Just the profile of the city against color.
+
+Each panel runs a different high-key colorway. Hot pink sky with black silhouette and acid yellow water — the most aggressive of the four, the one that screams. Electric blue sky with gold silhouette and cyan water — cooler, regal, like one of his later oxidation paintings. Lime green sky with magenta silhouette and orange water — almost nauseous, the color combination a deliberate affront to good taste that somehow becomes beautiful. Burnt orange sky with violet silhouette and scarlet water — the darkest, the one that feels the most like night and mortality.
+
+In each panel a ghost of the silhouette appears very faintly, slightly offset, in the sky's own color — the misregistration that Warhol deliberately preserved in his prints because it was honest about the process, because it showed the seams of reproduction, because it reminded you that every copy is slightly wrong. The Twin Towers are the tallest forms at center in each panel, their two spires the highest points of the silhouette. They are exactly as present in the hot pink panel as in the violet one. They don't mean anything different. They mean the same thing four times, the way celebrity and tragedy and commerce all mean the same thing if you run them through the press enough times.
+
+Warhol understood that repetition doesn't diminish. It accumulates.`},
+
+{letter:'Y', name:'Jack Youngerman', tag:null, img:'youngerman', text:`Youngerman belongs to the generation of American painters — Ellsworth Kelly, Agnes Martin, Robert Indiana among them — who worked out of the old sail lofts on Coenties Slip, a few blocks from the East River on Manhattan's southern tip, in the years before the World Trade Center was built on landfill nearby. There's a nice irony in bringing his eye back to this view: he'd have known that stretch of waterfront before the Towers existed at all. His mature style, formed partly under Arp and Matisse's late cutouts in postwar Paris, strips the world down to hard-edged, interlocking biomorphic shapes — flat, saturated color fields separated by a single continuous contour, with none of the internal modeling or brushwork that would let a form read as an object rather than a shape.
+
+Turned on the Brooklyn Heights skyline, that vocabulary would refuse the buildings their architecture almost entirely. Youngerman wasn't a painter of skylines in any documentary sense; he'd take the silhouette — the black notch between the Towers, the stepped profile of the mid-rises, the horizontal bar of the river — and press it into two or three interlocking lozenges of pure color, the kind of forms that hover between landscape and abstraction, recognizable only as a residue of the skyline's outline rather than its detail. Figure and ground would carry equal weight; the negative space of sky between the Towers becomes as much a shape as the Towers themselves, cut from the same flat plane.
+
+Color, for Youngerman, does the work that perspective and modeling do for other painters: a single hot vermilion or cobalt field, its edge trembling slightly where the hand-cut contour wasn't quite mechanical, would stand in for the entire mass of a tower. The result is less a view of the skyline than a distillation of it — the 2000 waterline reduced to a handful of enormous, silent color-shapes, holding the memory of the buildings the way a shadow holds the memory of the thing that cast it.`},
+
+{letter:'Z', name:'Larry Zox', tag:null, img:'zox', text:`Larry Zox (1937–2006) was a key figure in Color Field and Hard-Edge abstraction, included in the landmark 1966 Guggenheim exhibition Systemic Painting alongside Noland and Stella. The rendering draws on three distinct phases of his practice:
+
+Rotation Series / collage-illusion method: the skyline buildings are rendered as flat polygons separated by thin white voids — Zox's signature trick of making painted shapes read as if cut out and laid down rather than painted, replicating the collage quality of his early plywood works. The white foil lines between buildings are load-bearing to this effect.
+
+Scissors Jack Series: the inverted V-shapes opening into the sky field, threatening to split the composition apart, are a direct translation of the Scissors Jack series (begun 1965), in which opposing triangular forms flank a bare-canvas void at the center.
+
+Diamond Cut / Diamond Drill: the rotated square floating in the upper right is drawn from the Diamond series, where Zox used regularized cropped formats to demonstrate how color alters the perception of shape. Here it functions as a compositional counterweight to the tower mass.
+
+The palette — cobalt, vermilion, cadmium yellow, purple, teal, and warm off-white — reflects Zox's insistence on autonomous color: each hue holds its own against the others without hierarchy. The Twin Towers receive the two most assertive colors in the composition (yellow and red), their paired mass amplified by the white void between them — present and emphatic without editorial instruction.`},
+];
+
+
+/* ---------- Build index rail ---------- */
+const indexEl = document.getElementById('index');
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+let rowRefs = [];
+
+ALPHA.forEach(letter=>{
+  const plates = PLATES.filter(p=>p.letter===letter);
+  if(plates.length===0 && VACANT_LETTERS.includes(letter)){
+    const head = document.createElement('div');
+    head.className='letter-head';
+    head.textContent=letter;
+    indexEl.appendChild(head);
+    const v=document.createElement('div');
+    v.className='vacant-row';
+    v.title='No candidate met the project\u2019s formal criteria for this letter.';
+    v.innerHTML = `<span>&mdash; vacant &mdash;</span><span class="vmark">${letter}</span>`;
+    indexEl.appendChild(v);
+    return;
+  }
+  if(plates.length===0) return;
+  const head = document.createElement('div');
+  head.className='letter-head';
+  head.textContent=letter;
+  indexEl.appendChild(head);
+  plates.forEach(p=>{
+    const globalIndex = PLATES.indexOf(p);
+    const row = document.createElement('div');
+    row.className='plate-row';
+    row.dataset.index=globalIndex;
+    row.innerHTML = `<span class="pname">${p.name}</span>${p.tag?`<span class="ptag">${p.tag}</span>`:''}`;
+    row.addEventListener('click', ()=>select(globalIndex));
+    indexEl.appendChild(row);
+    rowRefs[globalIndex]=row;
+  });
+});
+
+/* ---------- Rendering ---------- */
+let current = 0;
+function pad(n){ return String(n+1).padStart(2,'0'); }
+
+function render(){
+  const p = PLATES[current];
+
+  const imgEl = document.getElementById('viewerImg');
+  imgEl.src = `images/${p.img}.jpg`;
+  imgEl.alt = `${p.name}${p.tag ? ' \u2014 ' + p.tag : ''}: interpretation of the Brooklyn Heights skyline`;
+
+  document.getElementById('plateCounter').textContent =
+    `No. ${pad(current)} \u00b7 ${p.name}${p.tag ? ' \u2014 ' + p.tag : ''} \u00b7 ${current+1}/${PLATES.length}`;
+
+  const essayHTML = p.text
+    ? p.text.split(/\n\n+/).map(par=>`<p>${par}</p>`).join('')
+    : `<p class="no-text">Critical text not yet drafted for this plate.</p>`;
+
+  document.getElementById('essayContent').innerHTML = `
+    <div class="plate-no">No. ${pad(current)}</div>
+    <div class="plate-name">${p.name}</div>
+    ${p.tag ? `<div class="plate-tag-full">${p.tag}</div>` : ''}
+    <div class="divider"></div>
+    <div class="essay">${essayHTML}</div>
+  `;
+  document.getElementById('essayContent').scrollTop = 0;
+
+  rowRefs.forEach((row,i)=>{ if(row) row.classList.toggle('active', i===current); });
+  const activeRow = rowRefs[current];
+  if(activeRow) activeRow.scrollIntoView({block:'nearest'});
+}
+
+function select(i){
+  current = i;
+  document.body.classList.remove('intro-mode');
+  render();
+  document.body.classList.remove('index-open');
+}
+function next(){ select((current+1)%PLATES.length); }
+function prev(){ select((current-1+PLATES.length)%PLATES.length); }
+window.select = select;
+
+function enterGallery(){
+  document.body.classList.remove('intro-mode');
+  render();
+}
+function showIntro(){
+  document.body.classList.add('intro-mode');
+  document.body.classList.remove('essay-open');
+  document.body.classList.remove('index-open');
+}
+
+/* ---------- Wiring ---------- */
+document.getElementById('nextBtn').addEventListener('click', next);
+document.getElementById('prevBtn').addEventListener('click', prev);
+document.getElementById('introEnter').addEventListener('click', enterGallery);
+document.querySelector('.wordmark').addEventListener('click', showIntro);
+
+document.getElementById('menuBtn').addEventListener('click', ()=>{
+  document.body.classList.toggle('index-open');
+});
+document.getElementById('backdrop').addEventListener('click', ()=>{
+  document.body.classList.remove('index-open');
+  document.body.classList.remove('essay-open');
+});
+
+const essayToggleBtn = document.getElementById('essayToggle');
+essayToggleBtn.addEventListener('click', ()=>{
+  document.body.classList.toggle('essay-open');
+  essayToggleBtn.textContent = document.body.classList.contains('essay-open') ? 'Close Essay' : 'Read the Essay';
+});
+
+document.addEventListener('keydown', (e)=>{
+  if(document.body.classList.contains('intro-mode')){
+    if(e.key === 'ArrowRight' || e.key === 'Enter') enterGallery();
+    return;
+  }
+  if(e.key === 'ArrowRight') next();
+  else if(e.key === 'ArrowLeft') prev();
+  else if(e.key === 'Escape'){
+    document.body.classList.remove('index-open');
+    document.body.classList.remove('essay-open');
+    essayToggleBtn.textContent = 'Read the essay';
+  }
+});
+
+// swipe support for touch devices
+let touchStartX = null;
+document.getElementById('viewer').addEventListener('touchstart', (e)=>{
+  touchStartX = e.touches.length === 1 ? e.touches[0].clientX : null;
+}, {passive:true});
+document.getElementById('viewer').addEventListener('touchend', (e)=>{
+  if(touchStartX === null || e.changedTouches.length !== 1) { touchStartX = null; return; }
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if(Math.abs(dx) > 50){ dx > 0 ? prev() : next(); }
+  touchStartX = null;
+}, {passive:true});
+
+render();
+</script>
+</body>
+</html>
